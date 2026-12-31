@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half-court passing analysis</title><style>:root{--accent:#ad4716}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#172739;font:16px/1.45 Arial,sans-serif}
+main{max-width:950px;padding:36px 26px;margin:auto}header,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+header{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:bold;color:var(--accent)}
+header span{color:#516173;letter-spacing:.5px}h1{font-size:clamp(30px,5.2vw,49px);line-height:1.06;letter-spacing:-.045em;margin:25px 0 12px}
+h2{font-size:19px;margin:0 0 12px;letter-spacing:-.02em}p{margin:0 0 20px;color:#435365}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}section{background:#fff;padding:22px;border:1px solid #d9e0e2;border-radius:12px;min-width:0}
+#dark{background:#142e3b;color:white;border:0}#dark p{color:#c7dbe4;font-size:15px;margin-bottom:14px}
+input{accent-color:var(--accent);width:100%;margin:13px 0 2px}strong{color:var(--accent)}
+b{font-variant-numeric:tabular-nums}.muted{font-size:13px;color:#516173}footer{margin:18px 0 0;color:#516173;font-size:14px}
+.row{display:grid;grid-template-columns:60px 1fr 46px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar{height:12px;background:#35505d;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#b3dbff;border-radius:5px}.row:last-child i{background:#ffaf6c}
+.group+.group{margin-top:18px;padding-top:17px;border-top:1px solid #46606a}output{display:block;font-weight:bold;font-size:30px;letter-spacing:-.03em;color:var(--accent);margin:14px 0 6px}
+svg{width:100%;display:block} .site{margin:12px 0;font-size:14px}.site b{display:block;font-size:15px}.site span{color:#46596c}
+@media(max-width:680px){.grid{grid-template-columns:1fr}main{padding:22px 14px}section{padding:16px}}
+</style></head>
+<body><main><header>Film room / 01 <span>Reviewed sample &nbsp; / &nbsp; 43 trips per team</span></header>
+<h1>Did Team B really pass faster?</h1>
+<p>Team B made 97 more passes. Its average possession also lasted 7.4 seconds longer in the frontcourt.</p>
+<div class="grid"><section id="dark"><div id="charts"></div></section>
+<section><h2>What if Team A reached the paint more often?</h2>
+<p>Trips with a paint touch averaged 1.39 points. Other trips averaged 0.25.</p>
+<label for="slider" class="line">Reassign trips <strong id="n"></strong></label>
+<input id="slider" type="range" min="0" max="20" value="4">
+<div class="line muted"><span>0 trips</span><span>20 trips</span></div>
+<output for="slider" id="result"></output><div class="muted" id="description"></div></section></div>
+<footer>One game, half-court possessions only. The scenario holds both scoring rates fixed. Stronger possessions may already be more likely to reach the paint, so the difference cannot establish cause and effect.</footer>
+<script src="src/analysis.js"></script><script>
+const $ = id => document.getElementById(id);
+for (const [label, values, places] of [
+  ['Total passes',teams.map(t=>t.passes),0],
+  ['Passes per possession',teams.map(t=>passingRates(t).perTrip),1],
+  ['Passes per 10 frontcourt seconds',teams.map(t=>passingRates(t).perTen),1]
+]){
+  const group=document.createElement('div');
+  group.className='group';
+  group.innerHTML='<h2>'+label+'</h2>'+values.map((v,i)=>
+    '<div class="row">'+teams[i].name+'<div class="bar"><i style="width:'+100*v/Math.max(...values)+'%"></i></div><b>'+v.toFixed(places)+'</b></div>').join('');
+  $('charts').append(group);
+}
+function update(){
+  const count=Number($('slider').value),r=paintScenario(count);
+  $('n').textContent='+'+count;
+  $('result').textContent='+'+r.gain.toFixed(1)+' points';
+  $('description').textContent=r.touches+' of 43 trips reach the paint. Modeled half-court total of '+r.total.toFixed(1)+' points.';
+}
+$('slider').oninput=update;update();
+</script></main></body></html>
